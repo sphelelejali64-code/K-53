@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driving Test - K53</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .page {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            padding: 40px;
+            text-align: center;
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Start Page */
+        .start-page {
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .start-page.active {
+            display: flex;
+        }
+
+        .k53-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .start-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .start-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .test-info {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+            display: inline-block;
+        }
+
+        .test-info-item {
+            font-size: 14px;
+            color: #333;
+            margin: 8px 0;
+        }
+
+        .test-info-item strong {
+            color: #667eea;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 50px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Test Page */
+        .test-page {
+            display: none;
+        }
+
+        .test-page.active {
+            display: block;
+        }
+
+        .timer-container {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            background: #667eea;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 18px;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .timer-container.time-warning {
+            background: #ff9800;
+            animation: pulse 1s infinite;
+        }
+
+        .timer-container.time-danger {
+            background: #e74c3c;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .test-wrapper {
+            position: relative;
+            padding-top: 80px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .section-header {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .question-image {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 16px;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .option input[type="radio"]:checked {
+            accent-color: #667eea;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-prev {
+            background: #999;
+            color: white;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #777;
+        }
+
+        .btn-next {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: #5568d3;
+        }
+
+        .btn-next:disabled {
+            background: #ddd;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-submit {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: #45a049;
+        }
+
+        .btn-submit:disabled {
+            background: #ddd;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .validation-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .validation-message.show {
+            display: block;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Results Section */
+        .results-container {
+            display: none;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .section-results {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .section-results-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .section-results-details {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .section-results-status {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .passed {
+            color: #4caf50;
+        }
+
+        .failed {
+            color: #e74c3c;
+        }
+
+        .overall-score {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .overall-status {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .overall-status.passed {
+            color: #4caf50;
+        }
+
+        .overall-status.failed {
+            color: #e74c3c;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-restart {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-restart:hover {
+            background: #5568d3;
+        }
+
+        .btn-review {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-review:hover {
+            background: #0b7dda;
+        }
+
+        /* Review Section */
+        .review-container {
+            display: none;
+        }
+
+        .review-container.active {
+            display: block;
+        }
+
+        .review-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .review-questions {
+            text-align: left;
+        }
+
+        .review-item {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #999;
+        }
+
+        .review-item.correct {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .review-item.incorrect {
+            border-left-color: #e74c3c;
+            background: #fef5f5;
+        }
+
+        .review-question-num {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .review-question-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .review-answer-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        .review-answer {
+            font-size: 14px;
+            color: #555;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .review-answer.user-answer {
+            border-left: 3px solid #2196F3;
+        }
+
+        .review-answer.correct-answer {
+            border-left: 3px solid #4caf50;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-badge.correct {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-badge.incorrect {
+            background: #e74c3c;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .timer-container {
+                position: static;
+                margin-bottom: 20px;
+                min-width: auto;
+            }
+
+            .test-wrapper {
+                padding-top: 0;
+            }
+
+            .start-title {
+                font-size: 28px;
+            }
+
+            .results-title {
+                font-size: 24px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .question-image {
+                height: 250px;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .k53-image {
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Page -->
+        <div class="page start-page active">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23764ba2;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='300' fill='url(%23grad1)'/%3E%3Ctext x='200' y='50' font-size='48' font-weight='bold' text-anchor='middle' fill='white'%3EK53%3C/text%3E%3Ctext x='200' y='100' font-size='20' text-anchor='middle' fill='white'%3EDriving License Test%3C/text%3E%3Crect x='50' y='120' width='300' height='150' fill='white' opacity='0.2' rx='10'/%3E%3Ctext x='200' y='160' font-size='16' text-anchor='middle' fill='white'%3ETest Your Driving Knowledge%3C/text%3E%3Ctext x='200' y='185' font-size='14' text-anchor='middle' fill='white'%3E56 Questions | 60 Minutes%3C/text%3E%3Ctext x='200' y='210' font-size='14' text-anchor='middle' fill='white'%3EPass: 74%25 (Rules), 77%25 (Signs), 75%25 (Controls)%3C/text%3E%3C/svg%3E" alt="K53" class="k53-image">
+            
+            <h1 class="start-title">K53 Driving Test</h1>
+            <p class="start-subtitle">Welcome to the comprehensive driving license test. Test your knowledge across three critical areas.</p>
+            
+            <div class="test-info">
+                <div class="test-info-item">📋 <strong>56 Questions</strong> - Multiple choice format</div>
+                <div class="test-info-item">⏱️ <strong>60 Minutes</strong> - Total time allowed</div>
+                <div class="test-info-item">🎯 <strong>3 Sections:</strong></div>
+                <div class="test-info-item" style="margin-left: 30px;">• Rules of the Road (74% pass)</div>
+                <div class="test-info-item" style="margin-left: 30px;">• Road Signs & Markings (77% pass)</div>
+                <div class="test-info-item" style="margin-left: 30px;">• Vehicle Controls (75% pass)</div>
+                <div class="test-info-item">✅ <strong>Cannot skip</strong> - You must answer each question</div>
+            </div>
+
+            <button class="btn-start" onclick="startTest()">Start Test</button>
+        </div>
+
+        <!-- Test Page -->
+        <div class="page test-page">
+            <div class="timer-container" id="timerDisplay">60:00</div>
+            
+            <div class="test-wrapper">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div id="questionsContainer"></div>
+
+                <div class="validation-message" id="validationMessage">
+                    ⚠️ Please select an answer before proceeding
+                </div>
+
+                <div class="buttons">
+                    <button class="btn-prev" id="prevBtn" onclick="previousQuestion()">← Previous</button>
+                    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next →</button>
+                    <button class="btn-submit" id="submitBtn" onclick="submitTest()" style="display: none;">Submit Test</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div class="page results-container">
+            <div class="results-title">Test Results</div>
+            <div id="resultsDetails"></div>
+            <div class="result-buttons">
+                <button class="btn-review" onclick="showReview()">📋 Review Answers</button>
+                <button class="btn-restart" onclick="restartTest()">Take Test Again</button>
+            </div>
+        </div>
+
+        <!-- Review Page -->
+        <div class="page review-container">
+            <div class="review-title">Answer Review</div>
+            <div class="review-questions" id="reviewContent"></div>
+            <div class="buttons">
+                <button class="btn-restart" onclick="backToResults()">← Back to Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test Questions Data
+        const sections = [
+            {
+                name: "Rules of the Road",
+                minScore: 74,
+                questions: [
+                    { question: "You are a game ranger. Are you allowed to have adjustable spot lamps fitted to your vehicle?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8f4f8' width='400' height='300'/%3E%3Crect x='80' y='80' width='240' height='120' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='140' cy='140' r='30' fill='%23FFD700'/%3E%3Ccircle cx='260' cy='140' r='30' fill='%23FFD700'/%3E%3Ctext x='200' y='250' font-size='14' text-anchor='middle' fill='%23333'%3ESpot Lamps%3C/text%3E%3C/svg%3E", options: ["Yes", "No", "Yes, under certain conditions"], correct: 1 },
+                    { question: "Which statement is correct?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f0f0f0' width='400' height='300'/%3E%3Ctext x='200' y='80' font-size='14' text-anchor='middle' fill='%23333'%3EGeneral Speed Limits%3C/text%3E%3Ctext x='200' y='120' font-size='12' text-anchor='middle' fill='%23333'%3EUrban: 60 km/hr%3C/text%3E%3Ctext x='200' y='150' font-size='12' text-anchor='middle' fill='%23333'%3EResidential: 40 km/hr%3C/text%3E%3Ctext x='200' y='180' font-size='12' text-anchor='middle' fill='%23333'%3EHighway: 120 km/hr%3C/text%3E%3Ctext x='200' y='220' font-size='12' text-anchor='middle' fill='%23333'%3ENo parking on traffic island%3C/text%3E%3C/svg%3E", options: ["You may straddle lane lines", "The general speed limit for a motor vehicle on a road in an urban areas is 100km/hr", "You may not park on a traffic island"], correct: 2 },
+                    { question: "You may drive through the amber traffic light if….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Crect x='150' y='30' width='100' height='240' fill='%23333' rx='10'/%3E%3Ccircle cx='200' cy='80' r='30' fill='%23888'/%3E%3Ccircle cx='200' cy='150' r='30' fill='%23FFD700'/%3E%3Ccircle cx='200' cy='220' r='30' fill='%23888'/%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EAmber Light%3C/text%3E%3C/svg%3E", options: ["There is no time for emergency stop", "There is no other traffic in the intercession", "Your vehicle is already over the stop line"], correct: 2 },
+                    { question: "Will the examiner fail you if you adjust the mirror while driving?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Ccircle cx='340' cy='80' r='35' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='150' font-size='14' text-anchor='middle' fill='%23333'%3EMirror Adjustment%3C/text%3E%3Ctext x='200' y='180' font-size='12' text-anchor='middle' fill='%23333'%3EAllow examiner judgment%3C/text%3E%3C/svg%3E", options: ["Yes, because it could cause accident", "No", "No, because you are not endangering other road users"], correct: 0 },
+                    { question: "Which statement is false as far as the general duties of a driver concerned?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fff8dc' width='400' height='300'/%3E%3Ctext x='200' y='80' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3EDriver Duties%3C/text%3E%3Ctext x='200' y='130' font-size='12' text-anchor='middle' fill='%23333'%3EA. Don't allow passengers on/off while moving%3C/text%3E%3Ctext x='200' y='160' font-size='12' text-anchor='middle' fill='%23333'%3EB. No excessive engine smoke/fumes%3C/text%3E%3Ctext x='200' y='190' font-size='12' text-anchor='middle' fill='%23333'%3EC. Running engine while fueling%3C/text%3E%3C/svg%3E", options: ["You may not allow passengers to get on or off the vehicle while it is moving", "You may not run the engine if it is giving off excessive smoke or fumes", "Leaving the engine running while fuel is being pumped into the vehicle"], correct: 2 },
+                    { question: "There are different types of hazards. Which types do bridges, T-junctions, trees etc. belong to?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8f8e8' width='400' height='300'/%3E%3Cpath d='M50,150 L100,100 L150,150' fill='%23999'/%3E%3Cline x1='100' y1='150' x2='100' y2='250' stroke='%23999' stroke-width='2'/%3E%3Ctext x='200' y='100' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3ETypes of Hazards%3C/text%3E%3Ctext x='200' y='140' font-size='12' text-anchor='middle' fill='%23333'%3E1. Moving Hazards%3C/text%3E%3Ctext x='200' y='170' font-size='12' text-anchor='middle' fill='%23333'%3E2. Fixed Hazards%3C/text%3E%3Ctext x='200' y='200' font-size='12' text-anchor='middle' fill='%23333'%3E3. Changing Hazards%3C/text%3E%3C/svg%3E", options: ["Moving hazards", "Fixed hazards", "Changing hazards"], correct: 1 },
+                    { question: "Under which circumstances may you not let your engine run?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fff0f0' width='400' height='300'/%3E%3Crect x='100' y='100' width='200' height='100' fill='%23FFE4E1' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='130' font-size='12' text-anchor='middle' fill='%23333'%3EEngine Rules%3C/text%3E%3Ctext x='200' y='160' font-size='11' text-anchor='middle' fill='%23333'%3E✗ While filling fuel%3C/text%3E%3Ctext x='200' y='190' font-size='11' text-anchor='middle' fill='%23333'%3E✓ At traffic lights%3C/text%3E%3C/svg%3E", options: ["While sitting with friend at house", "While waiting at a traffic light", "While filling up with fuel"], correct: 2 },
+                    { question: "Which statement is correct about cellular phone use while driving?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Crect x='150' y='60' width='100' height='140' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='200' cy='200' r='8' fill='%23333'/%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EPhone Use While Driving%3C/text%3E%3C/svg%3E", options: ["You may hold/operate if not endangering others", "You are not allowed to hold or operate a hand held cellular phone while driving", "You may use in heavy traffic if running late"], correct: 1 },
+                    { question: "For what distance beyond a non-overtaking sign are you not allowed to overtake?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e0e0e0' width='400' height='300'/%3E%3Cline x1='0' y1='150' x2='400' y2='150' stroke='%23FFF' stroke-width='4' stroke-dasharray='10,10'/%3E%3Ctext x='200' y='80' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3ENon-Overtaking Zone%3C/text%3E%3Ctext x='200' y='220' font-size='12' text-anchor='middle' fill='%23333'%3E500m After Sign%3C/text%3E%3C/svg%3E", options: ["500 meters", "300 meters", "800 meters"], correct: 0 },
+                    { question: "When is it compulsory to stop your vehicle?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23ffe0e0' width='400' height='300'/%3E%3Cpolygon points='200,30 350,100 350,200 200,270 50,200 50,100' fill='%23FF0000' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3ESTOP%3C/text%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='%23333'%3ECompulsory Stops%3C/text%3E%3C/svg%3E", options: ["Signaled by scholar patrol, accident involved, signaled by traffic officer", "Signaled by person leading animals, freeway signals, accidents", "Railway crossing, person leading animals, traffic officer signal"], correct: 0 },
+                    { question: "What should you do if you are being overtaken by another vehicle?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8f8f8' width='400' height='300'/%3E%3Crect x='100' y='100' width='60' height='80' fill='%236495ED' stroke='%23000' stroke-width='2'/%3E%3Crect x='180' y='100' width='60' height='80' fill='%23FF6347' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M240,140 L320,140' stroke='%23000' stroke-width='3' marker-end='url(%23arrowhead)'/%3E%3Ctext x='200' y='220' font-size='12' text-anchor='middle' fill='%23333'%3EOvertaking Etiquette%3C/text%3E%3C/svg%3E", options: ["Apply your brakes and pull over", "Release accelerator and slow down if necessary", "Accelerate"], correct: 1 },
+                    { question: "When are you allowed to use hazard lights on a light motor vehicle?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fff5f0' width='400' height='300'/%3E%3Crect x='80' y='80' width='240' height='120' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='140' cy='140' r='20' fill='%23FFD700'/%3E%3Ccircle cx='260' cy='140' r='20' fill='%23FFD700'/%3E%3Ctext x='200' y='250' font-size='12' text-anchor='middle' fill='%23333'%3EHazard Lights Usage%3C/text%3E%3C/svg%3E", options: ["Only if vehicle breaks down on a public road", "When towing another vehicle", "To thank another motorist for allowing you to overtake"], correct: 0 },
+                    { question: "Which pedestrian has the right of way?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8f8e8' width='400' height='300'/%3E%3Ccircle cx='200' cy='80' r='20' fill='%23333'/%3E%3Crect x='185' y='100' width='30' height='50' fill='%23333'/%3E%3Crect x='170' y='155' width='15' height='80' fill='%23333'/%3E%3Crect x='215' y='155' width='15' height='80' fill='%23333'/%3E%3Ctext x='200' y='270' font-size='12' text-anchor='middle' fill='%23333'%3EPedestrian Crossing%3C/text%3E%3C/svg%3E", options: ["Waiting at red traffic light", "Crossing 20m from pedestrian crossing", "Waiting at pedestrian crossing"], correct: 2 },
+                    { question: "What is the last action before changing lanes?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f0f0f0' width='400' height='300'/%3E%3Crect x='50' y='100' width='300' height='100' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Cline x1='200' y1='100' x2='200' y2='200' stroke='%23FFF' stroke-width='3' stroke-dasharray='5,5'/%3E%3Ctext x='200' y='250' font-size='12' text-anchor='middle' fill='%23333'%3EBlind Spot Check%3C/text%3E%3C/svg%3E", options: ["Flash your light", "Sound your hooter", "Check the blind spot to ensure that it is safe"], correct: 2 },
+                    { question: "If your driver's seatbelt has broken, may you use your vehicle on public road?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fff0f0' width='400' height='300'/%3E%3Crect x='100' y='100' width='200' height='100' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M110,120 L160,170' stroke='%23FF0000' stroke-width='3'/%3E%3Cpath d='M290,120 L240,170' stroke='%23FF0000' stroke-width='3'/%3E%3Ctext x='200' y='250' font-size='12' text-anchor='middle' fill='%23333'%3ESeatbelt Required%3C/text%3E%3C/svg%3E", options: ["No", "Yes", "Yes, if you have a letter from the garage"], correct: 0 },
+                    { question: "What is the rule concerning emergency and construction vehicles parking?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23fff0f0' width='400' height='300'/%3E%3Crect x='80' y='100' width='240' height='100' fill='%23FF6347' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='100' font-size='12' text-anchor='middle' fill='white'%3EEmergency Vehicle%3C/text%3E%3Ctext x='200' y='150' font-size='11' text-anchor='middle' fill='white'%3EPark When Official%3C/text%3E%3C/svg%3E", options: ["Cannot park in non-stop area", "Cannot park closer than 5m to intersection", "May park anywhere on official business with identification lamps"], correct: 2 },
+                    { question: "How far may you reverse your vehicle?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='150' y='100' width='100' height='80' fill='%23888' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M130,140 L100,140' stroke='%23FF0000' stroke-width='3' marker-end='url(%23arrowhead)'/%3E%3Ctext x='200' y='250' font-size='12' text-anchor='middle' fill='%23333'%3EReversal Distance%3C/text%3E%3C/svg%3E", options: ["500 meters", "200 meters", "As far as it is safe to do so"], correct: 2 },
+                    { question: "A learner driver of a vehicle….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f0f0f0' width='400' height='300'/%3E%3Crect x='100' y='80' width='200' height='140' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='120' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3ELearner Plate%3C/text%3E%3Ctext x='200' y='160' font-size='12' text-anchor='middle' fill='%23333'%3EL Plate Requirements%3C/text%3E%3Ctext x='200' y='190' font-size='11' text-anchor='middle' fill='%23333'%3E60km/hr max speed%3C/text%3E%3C/svg%3E", options: ["Is not allowed on freeways", "Must have professional driving permit holder with them", "Is not allowed faster than 60km/hr"], correct: 1 },
+                    { question: "The distance it takes a heavy vehicle to stop is….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='50' y='120' width='120' height='80' fill='%23999' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='100' font-size='12' text-anchor='middle' fill='%23333'%3EBraking Distance%3C/text%3E%3Ctext x='200' y='140' font-size='11' text-anchor='middle' fill='%23333'%3EIncreases with:%3C/text%3E%3Ctext x='200' y='160' font-size='11' text-anchor='middle' fill='%23333'%3E- Higher speed%3C/text%3E%3Ctext x='200' y='180' font-size='11' text-anchor='middle' fill='%23333'%3E- Wet road%3C/text%3E%3Ctext x='200' y='220' font-size='11' text-anchor='middle' fill='%23333'%3E- Heavy load%3C/text%3E%3C/svg%3E", options: ["Shorter if heavily loaded", "Shorter on wet road than dry", "Longer if traveling at high speed"], correct: 2 },
+                    { question: "What is the speed limit for vehicle combinations with GVM/GCM over 9000kg?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f9f9f9' width='400' height='300'/%3E%3Ccircle cx='200' cy='150' r='50' fill='%23667eea' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='160' font-size='36' font-weight='bold' text-anchor='middle' fill='white'%3E80%3C/text%3E%3Ctext x='200' y='250' font-size='12' text-anchor='middle' fill='%23333'%3ESpeed Limit km/hr%3C/text%3E%3C/svg%3E", options: ["80 km/hr", "120 km/hr", "90 km/hr"], correct: 0 }
+                ]
+            },
+            {
+                name: "Road Signs, Signals, & Markings",
+                minScore: 77,
+                questions: [
+                    { question: "Sign N8 warns that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3EN8%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ETwo-Way Traffic%3C/text%3E%3C/svg%3E", options: ["There is a bumpy road ahead", "There is a two way traffic ahead", "There is a crossroad ahead"], correct: 1 },
+                    { question: "Sign P8 warns that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3EP8%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ETunnel Ahead%3C/text%3E%3C/svg%3E", options: ["There are two lines ahead", "There is a dual road ahead", "There is a tunnel ahead"], correct: 2 },
+                    { question: "Sign Q10 warns that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3EQ10%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ESpeed Hump Ahead%3C/text%3E%3C/svg%3E", options: ["There is a speed hump ahead", "There is a bumpy road ahead", "There is a mini-circle ahead"], correct: 0 },
+                    { question: "Sign T3 shows that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3ET3%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ERailway Crossing%3C/text%3E%3C/svg%3E", options: ["You may not enter beyond this point", "You are approaching a two or more track railway crossing", "You are approaching double boom gates ahead"], correct: 1 },
+                    { question: "Sign CC5….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%230047AB' width='400' height='300'/%3E%3Crect x='100' y='80' width='200' height='140' fill='%230047AB' stroke='%23FFF' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='16' font-weight='bold' text-anchor='middle' fill='white'%3ECC5%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EMinimum Speed Limit%3C/text%3E%3C/svg%3E", options: ["Controls the number of vehicles in lane at given time", "Indicates the maximum speed limit in this lane", "Controls the minimum speed limit in this lane"], correct: 2 },
+                    { question: "Sign G10 shows that the parking area is reserved for….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%230047AB' width='400' height='300'/%3E%3Crect x='100' y='80' width='200' height='140' fill='%230047AB' stroke='%23FFF' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='16' font-weight='bold' text-anchor='middle' fill='white'%3EG10%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ETaxi Rank%3C/text%3E%3C/svg%3E", options: ["Taxis", "Motor vehicles", "Minibus"], correct: 0 },
+                    { question: "A flashing yellow light tells you….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Crect x='150' y='30' width='100' height='240' fill='%23333' rx='10'/%3E%3Ccircle cx='200' cy='150' r='30' fill='%23FFD700' opacity='0.8'/%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EFlashing Yellow%3C/text%3E%3C/svg%3E", options: ["Proceed slowly and caution", "Yield for any pedestrians crossing", "Both of the above"], correct: 2 },
+                    { question: "Sign A1 instructs you to….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Cpolygon points='200,30 330,80 370,170 330,260 200,300 70,260 30,170 70,80' fill='%23FF0000' stroke='%23FFF' stroke-width='3'/%3E%3Ctext x='200' y='170' font-size='36' font-weight='bold' text-anchor='middle' fill='white'%3ESTOP%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EStop Sign%3C/text%3E%3C/svg%3E", options: ["Stop", "Slow down", "Yield"], correct: 0 },
+                    { question: "Sign E5 forbids….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Ccircle cx='200' cy='150' r='70' fill='white' stroke='%23FF0000' stroke-width='4'/%3E%3Cpath d='M130,130 L270,170' stroke='%23FF0000' stroke-width='4'/%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ENo Right Turn%3C/text%3E%3C/svg%3E", options: ["To make a U-turn", "To overtake on the right", "To turn right"], correct: 2 },
+                    { question: "Sign P1 warns you that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3EP1%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EChildren Ahead%3C/text%3E%3C/svg%3E", options: ["There is pedestrian crossing ahead", "There is children ahead", "There is a shopping center ahead"], correct: 1 },
+                    { question: "Sign R5 warns you that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3ER5%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3ELoose Stones%3C/text%3E%3C/svg%3E", options: ["There is stone falling from above", "There is loose stones on road ahead", "There is road work ahead"], correct: 0 },
+                    { question: "A double white line separating two lanes of opposite traffic means….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23666' width='400' height='300'/%3E%3Cline x1='200' y1='80' x2='200' y2='280' stroke='white' stroke-width='8'/%3E%3Ctext x='100' y='150' font-size='12' text-anchor='middle' fill='white'%3ENo Cross%3C/text%3E%3Ctext x='300' y='150' font-size='12' text-anchor='middle' fill='white'%3ENo Cross%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='white'%3EDouble White Line%3C/text%3E%3C/svg%3E", options: ["You may cross to access property", "No traffic may cross the solid line for any reason", "You may overtake if safe"], correct: 1 },
+                    { question: "A flashing red arrow on traffic light means….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Crect x='150' y='30' width='100' height='240' fill='%23333' rx='10'/%3E%3Ccircle cx='200' cy='80' r='30' fill='%23888'/%3E%3Ccircle cx='200' cy='150' r='30' fill='%23FF0000'/%3E%3Cpath d='M200,135 L215,150 L205,150 L205,170 L195,170 L195,150 L185,150 Z' fill='white'/%3E%3Ccircle cx='200' cy='220' r='30' fill='%23888'/%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='%23333'%3EFlashing Red Arrow%3C/text%3E%3C/svg%3E", options: ["Must stop and proceed left if no traffic", "Proceed with caution", "Must continue straight"], correct: 0 },
+                    { question: "Which sign indicates an arrestor bed lane ahead?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e0e0e0' width='400' height='300'/%3E%3Crect x='50' y='80' width='300' height='120' fill='%23FFD700' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='140' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3EArrestor Bed Lane%3C/text%3E%3Ctext x='200' y='170' font-size='11' text-anchor='middle' fill='%23333'%3EEmergency Safety Lane%3C/text%3E%3C/svg%3E", options: ["Sign 1", "Sign 2", "Sign 3"], correct: 2 },
+                    { question: "A prohibitory sign's color codes are….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Ccircle cx='200' cy='150' r='70' fill='white' stroke='%23FF0000' stroke-width='4'/%3E%3Cline x1='130' y1='220' x2='270' y2='80' stroke='%23FF0000' stroke-width='4'/%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EProhibitory Sign%3C/text%3E%3C/svg%3E", options: ["Yellow and blue triangle", "Blue and white disc", "Black symbol on white background with red border"], correct: 2 },
+                    { question: "Which sign indicates a height limit?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Crect x='120' y='60' width='160' height='160' fill='%23FFF' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='100' font-size='12' font-weight='bold' text-anchor='middle' fill='%23000'%3EHeight%3C/text%3E%3Ctext x='200' y='130' font-size='24' font-weight='bold' text-anchor='middle' fill='%23000'%3E2.4m%3C/text%3E%3Ctext x='200' y='160' font-size='11' text-anchor='middle' fill='%23000'%3ELimit%3C/text%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='%23333'%3EHeight Restriction%3C/text%3E%3C/svg%3E", options: ["Sign 3", "Sign 2", "Sign 1"], correct: 1 },
+                    { question: "A load may not project more than…. to the rear", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='100' y='120' width='120' height='80' fill='%23888' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M220,150 L280,150' stroke='%23FF0000' stroke-width='3'/%3E%3Ctext x='250' y='130' font-size='11' fill='%23FF0000'%3E1.4m%3C/text%3E%3Ctext x='200' y='270' font-size='12' text-anchor='middle' fill='%23333'%3ELoad Projection%3C/text%3E%3C/svg%3E", options: ["1 meter", "1.8 meters", "1.4 meters"], correct: 1 },
+                    { question: "Arrow A shows that you…..", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23666' width='400' height='300'/%3E%3Cline x1='50' y1='150' x2='350' y2='150' stroke='white' stroke-width='2'/%3E%3Cpath d='M300,100 L350,150 L300,200' fill='none' stroke='%23FFD700' stroke-width='4'/3E%3Ctext x='200' y='80' font-size='12' text-anchor='middle' fill='white'%3EDirection Arrow%3C/text%3E%3Ctext x='200' y='270' font-size='11' text-anchor='middle' fill='white'%3EMust Turn Left%3C/text%3E%3C/svg%3E", options: ["Must turn right", "Must proceed or turn right", "Must turn left"], correct: 2 },
+                    { question: "Road marking RTM3 tells us that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23666' width='400' height='300'/%3E%3Cline x1='100' y1='150' x2='300' y2='150' stroke='white' stroke-width='3'/3E%3Cline x1='150' y1='100' x2='250' y2='200' stroke='white' stroke-width='2' stroke-dasharray='10,10'/%3E%3Ctext x='200' y='270' font-size='12' text-anchor='middle' fill='white'%3ERoad Marking RTM3%3C/text%3E%3C/svg%3E", options: ["These lines divide the traffic", "These are lines for pedestrians", "These are stop lines for intersection"], correct: 1 },
+                    { question: "What does road marking RM5 tell you?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23666' width='400' height='300'/%3E%3Cpolygon points='200,80 280,150 200,220 120,150' fill='%23FFF' stroke='%23FFF' stroke-width='2'/%3E%3Ctext x='200' y='160' font-size='14' font-weight='bold' text-anchor='middle' fill='%23666'%3ERM5%3C/text%3E%3Ctext x='200' y='270' font-size='12' text-anchor='middle' fill='white'%3EPainted Island%3C/text%3E%3C/svg%3E", options: ["That it is parking zone", "That you may stop here", "That this is painted island and you may not stop there"], correct: 2 },
+                    { question: "Road marking RTM1 means that….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23666' width='400' height='300'/%3E%3Cline x1='100' y1='150' x2='300' y2='150' stroke='white' stroke-width='4'/%3E%3Crect x='50' y='100' width='120' height='100' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Crect x='230' y='100' width='120' height='100' fill='%236495ED' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='white'%3EYield Mark%3C/text%3E%3C/svg%3E", options: ["Vehicle A must treat as yield sign", "Vehicle B allowed to pass if clear", "Vehicle A must stop before line"], correct: 2 },
+                    { question: "When you see road marking (a), you know that you….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFE4B5' width='400' height='300'/%3E%3Cline x1='100' y1='150' x2='300' y2='150' stroke='%23FFD700' stroke-width='6'/%3E%3Ctext x='200' y='100' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3ENo Stopping%3C/text%3E%3Ctext x='200' y='130' font-size='11' text-anchor='middle' fill='%23333'%3EYellow Marking%3C/text%3E%3Ctext x='200' y='270' font-size='11' text-anchor='middle' fill='%23333'%3EProhibition Zone%3C/text%3E%3C/svg%3E", options: ["May not stop at all times", "May only stop at night", "May only stop over weekend"], correct: 0 },
+                    { question: "Sign ………. shows a bus line reservation begins", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%230047AB' width='400' height='300'/%3E%3Crect x='100' y='80' width='200' height='140' fill='%230047AB' stroke='%23FFF' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='18' font-weight='bold' text-anchor='middle' fill='white'%3EBUS%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EBus Lane%3C/text%3E%3C/svg%3E", options: ["Sign 1", "Sign 2", "Sign 3"], correct: 1 },
+                    { question: "Sign….shows no vehicle exceeding mass limit", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Ccircle cx='200' cy='150' r='70' fill='white' stroke='%23FF0000' stroke-width='4'/%3E%3Ctext x='200' y='150' font-size='28' font-weight='bold' text-anchor='middle' fill='%23FF0000'%3E5t%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EMass Limit Sign%3C/text%3E%3C/svg%3E", options: ["Sign 1", "Sign 3", "Sign 2"], correct: 0 },
+                    { question: "Sign…indicates slow moving heavy vehicles downhill", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='100' font-size='16' font-weight='bold' text-anchor='middle' fill='%23000'%3EHeavy%3C/text%3E%3Ctext x='200' y='130' font-size='16' font-weight='bold' text-anchor='middle' fill='%23000'%3EVehicles%3C/text%3E%3Ctext x='200' y='160' font-size='14' font-weight='bold' text-anchor='middle' fill='%23000'%3ESlope%3C/text%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='%23333'%3EDownhill Warning%3C/text%3E%3C/svg%3E", options: ["Sign 2", "Sign 1", "Sign 3"], correct: 2 },
+                    { question: "Which of the following signs indicates a sharp turn to the left?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23FFFF00' width='400' height='300'/%3E%3Cpolygon points='200,40 360,260 40,260' fill='%23FFFF00' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M200,120 Q150,150 150,200' stroke='%23000' stroke-width='4' fill='none'/%3E%3Carrow x1='150' y1='200' x2='130' y2='220' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='%23333'%3ESharp Left Turn%3C/text%3E%3C/svg%3E", options: ["Sign 1", "Sign 3", "Sign 2"], correct: 0 },
+                    { question: "Which of the following signs prohibits abnormal vehicles on this road?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23f5f5f5' width='400' height='300'/%3E%3Ccircle cx='200' cy='150' r='70' fill='white' stroke='%23FF0000' stroke-width='4'/%3E%3Ctext x='200' y='160' font-size='24' font-weight='bold' text-anchor='middle' fill='%23FF0000'%3ENO%3C/text%3E%3Ctext x='200' y='280' font-size='12' text-anchor='middle' fill='%23333'%3EAbnormal Vehicle Prohibition%3C/text%3E%3C/svg%3E", options: ["Sign 3", "Sign 1", "Sign 2"], correct: 1 },
+                    { question: "To show other vehicles you're going to turn, you must use….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='80' y='80' width='240' height='120' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M130,140 L180,120' stroke='%23FFD700' stroke-width='3'/%3E%3Cpath d='M220,140 L270,120' stroke='%23FFD700' stroke-width='3'/%3E%3Ctext x='200' y='240' font-size='12' text-anchor='middle' fill='%23333'%3ETurn Indicators%3C/text%3E%3C/svg%3E", options: ["5", "4", "3"], correct: 0 }
+                ]
+            },
+            {
+                name: "Vehicle Controls",
+                minScore: 75,
+                questions: [
+                    { question: "Which number do you use to check for vehicles approaching from behind or sides?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Ccircle cx='340' cy='80' r='35' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='340' y='90' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3E1%3C/text%3E%3Ccircle cx='140' cy='80' r='35' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='140' y='90' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3E3%3C/text%3E%3Ctext x='200' y='180' font-size='12' text-anchor='middle' fill='%23333'%3EMirror Numbers%3C/text%3E%3Ctext x='200' y='280' font-size='11' text-anchor='middle' fill='%23333'%3EMirrors 1 &amp; 3 or 2 &amp; 6%3C/text%3E%3C/svg%3E", options: ["1 and 3", "2 and 6", "4 and 5"], correct: 0 },
+                    { question: "To make your vehicle move faster, you use number….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='80' y='100' width='240' height='100' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='80' font-size='12' text-anchor='middle' fill='%23333'%3EAccelerator%3C/text%3E%3Ctext x='150' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23FF6347'%3E9%3C/text%3E%3Ctext x='200' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23333'%3E6%3C/text%3E%3Ctext x='250' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23333'%3E10%3C/text%3E%3Ctext x='200' y='260' font-size='11' text-anchor='middle' fill='%23333'%3ESpeed Control%3C/text%3E%3C/svg%3E", options: ["9", "6", "10"], correct: 2 },
+                    { question: "Which control prevents your parked vehicle from moving?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='80' y='100' width='240' height='100' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='80' font-size='12' text-anchor='middle' fill='%23333'%3EParking Brake%3C/text%3E%3Ctext x='150' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23333'%3E7%3C/text%3E%3Ctext x='200' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23333'%3E9%3C/text%3E%3Ctext x='250' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23FF6347'%3E6%3C/text%3E%3Ctext x='200' y='260' font-size='11' text-anchor='middle' fill='%23333'%3EHandbrake%3C/text%3E%3C/svg%3E", options: ["7", "9", "6"], correct: 1 },
+                    { question: "Which controls must you use when making a sharp turn?", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Ctext x='200' y='80' font-size='14' font-weight='bold' text-anchor='middle' fill='%23333'%3ESharp Turn Controls%3C/text%3E%3Ctext x='200' y='130' font-size='11' text-anchor='middle' fill='%23333'%3E- Mirror checks%3C/text%3E%3Ctext x='200' y='155' font-size='11' text-anchor='middle' fill='%23333'%3E- Signals (turn indicators)%3C/text%3E%3Ctext x='200' y='180' font-size='11' text-anchor='middle' fill='%23333'%3E- Brakes and steering%3C/text%3E%3Ctext x='200' y='205' font-size='11' text-anchor='middle' fill='%23333'%3E- Handbrake if needed%3C/text%3E%3Ctext x='200' y='270' font-size='11' text-anchor='middle' fill='%23333'%3EMultiple controls involved%3C/text%3E%3C/svg%3E", options: ["1,4,5,9 and 10", "1,3,5,6 and 8", "1,3,4,5,6,8 and 9"], correct: 2 },
+                    { question: "To make your vehicle turn, you must use number….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Ccircle cx='200' cy='150' r='50' fill='%23ddd' stroke='%23000' stroke-width='3'/%3E%3Ctext x='200' y='160' font-size='20' font-weight='bold' text-anchor='middle' fill='%23000'%3E8%3C/text%3E%3Ctext x='200' y='80' font-size='12' text-anchor='middle' fill='%23333'%3ESteeringWheel%3C/text%3E%3Ctext x='200' y='260' font-size='12' text-anchor='middle' fill='%23333'%3EControl 8%3C/text%3E%3C/svg%3E", options: ["8", "5", "4"], correct: 0 },
+                    { question: "To change gears, you must use number….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='120' y='100' width='160' height='100' fill='%23ddd' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='80' font-size='12' text-anchor='middle' fill='%23333'%3EGear Stick%3C/text%3E%3Ctext x='180' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23333'%3E6%3C/text%3E%3Ctext x='220' y='155' font-size='16' font-weight='bold' text-anchor='middle' fill='%23FF6347'%3E8%3C/text%3E%3Ctext x='200' y='260' font-size='11' text-anchor='middle' fill='%23333'%3EGear Shift%3C/text%3E%3C/svg%3E", options: ["6 and 7", "6 and 8", "7 and 9"], correct: 1 },
+                    { question: "To stop your vehicle, you must use control number….", image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect fill='%23e8e8e8' width='400' height='300'/%3E%3Crect x='100' y='100' width='200' height='100' fill='%23FF6347' stroke='%23000' stroke-width='2'/%3E%3Ctext x='200' y='80' font-size='12' text-anchor='middle' fill='%23333'%3EBrake Pedal%3C/text%3E%3Ctext x='200' y='155' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3EBRAKE%3C/text%3E%3Ctext x='200' y='260' font-size='12' text-anchor='middle' fill='%23333'%3EControl 7%3C/text%3E%3C/svg%3E", options: ["9", "8", "7"], correct: 2 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let testStarted = false;
+        let timeRemaining = 60 * 60; // 60 minutes in seconds
+        let timerInterval = null;
+
+        // Start Test
+        function startTest() {
+            document.querySelector('.start-page').classList.remove('active');
+            document.querySelector('.test-page').classList.add('active');
+            testStarted = true;
+            currentQuestion = 0;
+            answers = [];
+            const totalQuestions = sections.reduce((sum, section) => sum + section.questions.length, 0);
+            answers = new Array(totalQuestions).fill(null);
+            
+            // Start timer
+            startTimer();
+            renderQuestion();
+        }
+
+        // Start Countdown Timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        // Update Timer Display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const timerDisplay = document.getElementById('timerDisplay');
+            timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeRemaining <= 600) { // 10 minutes
+                timerDisplay.classList.add('time-warning');
+            }
+            if (timeRemaining <= 60) { // 1 minute
+                timerDisplay.classList.remove('time-warning');
+                timerDisplay.classList.add('time-danger');
+            }
+        }
+
+        // Render current question
+        function renderQuestion() {
+            const totalQuestions = sections.reduce((sum, section) => sum + section.questions.length, 0);
+            const progressPercent = ((currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+
+            let questionIndex = currentQuestion;
+            let section = null;
+            let questionInSection = 0;
+
+            for (let i = 0; i < sections.length; i++) {
+                if (questionIndex < sections[i].questions.length) {
+                    section = sections[i];
+                    questionInSection = questionIndex;
+                    break;
+                }
+                questionIndex -= sections[i].questions.length;
+            }
+
+            const question = section.questions[questionInSection];
+
+            let html = `
+                <div class="section-header">${section.name}</div>
+                <div class="question-number">Question ${currentQuestion + 1} of ${totalQuestions}</div>
+                <div class="question-text">${question.question}</div>
+                <img src="${question.image}" alt="Question image" class="question-image">
+                <div class="options">
+            `;
+
+            question.options.forEach((option, index) => {
+                const isSelected = answers[currentQuestion] === index;
+                html += `
+                    <div class="option ${isSelected ? 'selected' : ''}">
+                        <input type="radio" id="option${index}" name="answer" value="${index}" 
+                               ${isSelected ? 'checked' : ''} 
+                               onchange="selectAnswer(${index})">
+                        <label for="option${index}">${option}</label>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            document.getElementById('questionsContainer').innerHTML = html;
+
+            document.getElementById('prevBtn').style.display = currentQuestion > 0 ? 'block' : 'none';
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            
+            const isLastQuestion = currentQuestion === totalQuestions - 1;
+            document.getElementById('nextBtn').style.display = isLastQuestion ? 'none' : 'block';
+            document.getElementById('submitBtn').style.display = isLastQuestion ? 'block' : 'none';
+            
+            document.getElementById('nextBtn').disabled = answers[currentQuestion] === null;
+            document.getElementById('submitBtn').disabled = answers[currentQuestion] === null;
+        }
+
+        // Select answer
+        function selectAnswer(index) {
+            answers[currentQuestion] = index;
+            document.getElementById('validationMessage').classList.remove('show');
+            
+            const totalQuestions = sections.reduce((sum, section) => sum + section.questions.length, 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        // Next question
+        function nextQuestion() {
+            if (answers[currentQuestion] === null) {
+                document.getElementById('validationMessage').classList.add('show');
+                return;
+            }
+
+            const totalQuestions = sections.reduce((sum, section) => sum + section.questions.length, 0);
+            if (currentQuestion < totalQuestions - 1) {
+                currentQuestion++;
+                document.getElementById('validationMessage').classList.remove('show');
+                renderQuestion();
+            }
+        }
+
+        // Previous question
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                document.getElementById('validationMessage').classList.remove('show');
+                renderQuestion();
+            }
+        }
+
+        // Submit test
+        function submitTest() {
+            clearInterval(timerInterval);
+            calculateResults();
+        }
+
+        // Calculate results
+        function calculateResults() {
+            const results = {
+                sections: [],
+                totalCorrect: 0,
+                totalQuestions: 0,
+                detailedResults: []
+            };
+
+            let questionIndex = 0;
+
+            sections.forEach(section => {
+                let sectionCorrect = 0;
+                let sectionTotal = section.questions.length;
+
+                section.questions.forEach(question => {
+                    const isCorrect = answers[questionIndex] === question.correct;
+                    if (isCorrect) {
+                        sectionCorrect++;
+                        results.totalCorrect++;
+                    }
+                    results.totalQuestions++;
+                    
+                    results.detailedResults.push({
+                        sectionName: section.name,
+                        question: question.question,
+                        userAnswer: answers[questionIndex] !== null ? question.options[answers[questionIndex]] : 'Not answered',
+                        correctAnswer: question.options[question.correct],
+                        isCorrect: isCorrect,
+                        image: question.image
+                    });
+                    
+                    questionIndex++;
+                });
+
+                const sectionPercent = Math.round((sectionCorrect / sectionTotal) * 100);
+                const passed = sectionPercent >= section.minScore;
+
+                results.sections.push({
+                    name: section.name,
+                    correct: sectionCorrect,
+                    total: sectionTotal,
+                    percentage: sectionPercent,
+                    minScore: section.minScore,
+                    passed: passed
+                });
+            });
+
+            const overallPercent = Math.round((results.totalCorrect / results.totalQuestions) * 100);
+            const allPassed = results.sections.every(s => s.passed);
+
+            displayResults(results, overallPercent, allPassed);
+        }
+
+        // Display results
+        function displayResults(results, overallPercent, allPassed) {
+            document.querySelector('.test-page').classList.remove('active');
+            document.querySelector('.results-container').classList.add('active');
+
+            let html = '';
+
+            results.sections.forEach(section => {
+                const statusClass = section.passed ? 'passed' : 'failed';
+                const statusText = section.passed ? '✓ PASSED' : '✗ FAILED';
+
+                html += `
+                    <div class="section-results">
+                        <div class="section-results-title">${section.name}</div>
+                        <div class="section-results-details">
+                            Score: ${section.correct}/${section.total} (${section.percentage}%)
+                        </div>
+                        <div class="section-results-details">
+                            Required: ${section.minScore}%
+                        </div>
+                        <div class="section-results-status ${statusClass}">${statusText}</div>
+                    </div>
+                `;
+            });
+
+            const overallStatusClass = allPassed ? 'passed' : 'failed';
+            const overallStatusText = allPassed ? '✓ TEST PASSED' : '✗ TEST FAILED';
+
+            html += `
+                <div class="overall-score">
+                    Overall Score: ${overallPercent}%
+                </div>
+                <div class="overall-status ${overallStatusClass}">${overallStatusText}</div>
+            `;
+
+            document.getElementById('resultsDetails').innerHTML = html;
+            
+            // Store results for review
+            window.testResults = results;
+        }
+
+        // Show Review
+        function showReview() {
+            document.querySelector('.results-container').classList.remove('active');
+            document.querySelector('.review-container').classList.add('active');
+
+            let html = '';
+            window.testResults.detailedResults.forEach((result, index) => {
+                const statusClass = result.isCorrect ? 'correct' : 'incorrect';
+                const statusText = result.isCorrect ? '✓ Correct' : '✗ Incorrect';
+
+                html += `
+                    <div class="review-item ${statusClass}">
+                        <div class="review-question-num">Question ${index + 1} - ${result.sectionName}</div>
+                        <div class="review-question-text">${result.question}</div>
+                        <div class="review-answer-label">Your Answer:</div>
+                        <div class="review-answer user-answer">${result.userAnswer}</div>
+                        ${!result.isCorrect ? `
+                            <div class="review-answer-label">Correct Answer:</div>
+                            <div class="review-answer correct-answer">${result.correctAnswer}</div>
+                        ` : ''}
+                        <div><span class="status-badge ${statusClass}">${statusText}</span></div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('reviewContent').innerHTML = html;
+        }
+
+        // Back to Results
+        function backToResults() {
+            document.querySelector('.review-container').classList.remove('active');
+            document.querySelector('.results-container').classList.add('active');
+        }
+
+        // Restart test
+        function restartTest() {
+            document.querySelector('.results-container').classList.remove('active');
+            document.querySelector('.start-page').classList.add('active');
+            testStarted = false;
+            currentQuestion = 0;
+            answers = [];
+            timeRemaining = 60 * 60;
+            document.getElementById('timerDisplay').classList.remove('time-warning', 'time-danger');
+        }
+    </script>
+</body>
+</html>
